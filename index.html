@@ -4,85 +4,189 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Calculator</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
 
-    <h1>Створіть калькулятор</h1>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #f1eff5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .calculator {
+            width: 300px;
+            padding: 10px;
+            background: #c8c4d6;
+            border: 3px solid #292536;
+            border-radius: 12px;
+
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: 85px repeat(5, 58px);
+            gap: 5px;
+        }
+
+        .display {
+            grid-column: 1 / 5;
+            background: #151515;
+            color: white;
+            padding: 15px;
+            font-size: 30px;
+            font-family: monospace;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            overflow: hidden;
+            border-radius: 5px;
+        }
+
+        button {
+            background: #55545b;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 22px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #74727b;
+        }
+
+        .clear {
+            grid-column: span 2;
+            background: #a83c45;
+        }
+
+        .equals {
+            grid-column: 4;
+            grid-row: 4 / 6;
+            background: #07516d;
+        }
+
+        .zero {
+            grid-column: span 2;
+        }
+    </style>
+</head>
+
+<body>
 
     <div class="calculator">
 
         <div class="display" id="display">0</div>
 
-        <button class="clear" onclick="clearDisplay()">AC</button>
-        <button onclick="addOperator('/')">/</button>
-        <button onclick="addOperator('*')">x</button>
+        <button class="clear" data-action="clear">AC</button>
+        <button data-operator="/">/</button>
+        <button data-operator="*">×</button>
 
-        <button onclick="addNumber('7')">7</button>
-        <button onclick="addNumber('8')">8</button>
-        <button onclick="addNumber('9')">9</button>
-        <button onclick="addOperator('-')">-</button>
+        <button data-number="7">7</button>
+        <button data-number="8">8</button>
+        <button data-number="9">9</button>
+        <button data-operator="-">-</button>
 
-        <button onclick="addNumber('4')">4</button>
-        <button onclick="addNumber('5')">5</button>
-        <button onclick="addNumber('6')">6</button>
-        <button onclick="addOperator('+')">+</button>
+        <button data-number="4">4</button>
+        <button data-number="5">5</button>
+        <button data-number="6">6</button>
+        <button data-operator="+">+</button>
 
-        <button onclick="addNumber('1')">1</button>
-        <button onclick="addNumber('2')">2</button>
-        <button onclick="addNumber('3')">3</button>
+        <button data-number="1">1</button>
+        <button data-number="2">2</button>
+        <button data-number="3">3</button>
 
-        <button class="equals" onclick="calculate()">=</button>
+        <button class="equals" data-action="equals">=</button>
 
-        <button class="zero" onclick="addNumber('0')">0</button>
-        <button onclick="addNumber('.')">.</button>
+        <button class="zero" data-number="0">0</button>
+        <button data-number=".">.</button>
 
     </div>
 
     <script>
-        const display = document.getElementById('display');
+        const display = document.getElementById("display");
 
-        function addNumber(number) {
-            if (display.innerText === '0' || display.innerText === 'Error') {
-                display.innerText = number === '.' ? '0.' : number;
-            } else {
-                display.innerText += number;
-            }
-        }
+        let firstNumber = null;
+        let operator = null;
+        let resetDisplay = false;
 
-        function addOperator(operator) {
-            const last = display.innerText.slice(-1);
+        document.querySelectorAll("[data-number]").forEach(button => {
+            button.addEventListener("click", () => {
+                const number = button.dataset.number;
+                let current = display.textContent;
 
-            if ('+-*/'.includes(last)) {
-                display.innerText = display.innerText.slice(0, -1);
-            }
-
-            display.innerText += operator;
-        }
-
-        function clearDisplay() {
-            display.innerText = '0';
-        }
-
-        function calculate() {
-            try {
-                const expression = display.innerText;
-
-                if (!/^[0-9+*/.() -]+$/.test(expression)) {
-                    throw new Error();
+                if (current === "Error" || resetDisplay) {
+                    current = "0";
+                    resetDisplay = false;
                 }
 
-                const result = Function('"use strict"; return (' + expression + ')')();
+                if (number === "." && current.includes(".")) return;
 
-                if (!Number.isFinite(result)) {
-                    throw new Error();
+                if (number === "." && current === "0") {
+                    current = "0.";
+                } else if (current === "0" && number !== ".") {
+                    current = number;
+                } else {
+                    current += number;
                 }
 
-                display.innerText = String(result);
-            } catch {
-                display.innerText = 'Error';
-            }
-        }
+                display.textContent = current;
+            });
+        });
+
+        document.querySelectorAll("[data-operator]").forEach(button => {
+            button.addEventListener("click", () => {
+                firstNumber = Number(display.textContent);
+                operator = button.dataset.operator;
+                resetDisplay = true;
+            });
+        });
+
+        document.querySelector('[data-action="clear"]')
+            .addEventListener("click", () => {
+                firstNumber = null;
+                operator = null;
+                resetDisplay = false;
+                display.textContent = "0";
+            });
+
+        document.querySelector('[data-action="equals"]')
+            .addEventListener("click", () => {
+                if (operator === null || firstNumber === null) return;
+
+                const secondNumber = Number(display.textContent);
+                let result;
+
+                switch (operator) {
+                    case "+":
+                        result = firstNumber + secondNumber;
+                        break;
+                    case "-":
+                        result = firstNumber - secondNumber;
+                        break;
+                    case "*":
+                        result = firstNumber * secondNumber;
+                        break;
+                    case "/":
+                        result = secondNumber === 0
+                            ? "Error"
+                            : firstNumber / secondNumber;
+                        break;
+                }
+
+                display.textContent = result === "Error"
+                    ? "Error"
+                    : String(Number(result.toFixed(8)));
+
+                firstNumber = null;
+                operator = null;
+                resetDisplay = true;
+            });
     </script>
 
 </body>
