@@ -1,0 +1,116 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="calculator">
+
+        <div class="display" id="display">0</div>
+
+        <div class="buttons">
+            <button class="ac" onclick="clearDisplay()">AC</button>
+            <button onclick="operation('/')">/</button>
+            <button onclick="operation('*')">x</button>
+
+            <button onclick="number('7')">7</button>
+            <button onclick="number('8')">8</button>
+            <button onclick="number('9')">9</button>
+            <button onclick="operation('-')">-</button>
+
+            <button onclick="number('4')">4</button>
+            <button onclick="number('5')">5</button>
+            <button onclick="number('6')">6</button>
+            <button onclick="operation('+')">+</button>
+
+            <button onclick="number('1')">1</button>
+            <button onclick="number('2')">2</button>
+            <button onclick="number('3')">3</button>
+            <button class="equal" onclick="calculate()">=</button>
+
+            <button class="zero" onclick="number('0')">0</button>
+            <button onclick="number('.')">.</button>
+        </div>
+
+    </div>
+
+    <script>
+        const display = document.getElementById('display');
+
+        let current = '0';
+        let previous = '';
+        let operator = '';
+        let reset = false;
+
+        function update() {
+            display.textContent = current;
+        }
+
+        function number(value) {
+            if (reset) {
+                current = '0';
+                reset = false;
+            }
+
+            if (value === '.' && current.includes('.')) return;
+
+            if (current === '0' && value !== '.') {
+                current = value;
+            } else {
+                current += value;
+            }
+
+            update();
+        }
+
+        function operation(op) {
+            if (operator && !reset) calculate();
+
+            previous = current;
+            operator = op;
+            reset = true;
+        }
+
+        function calculate() {
+            if (!operator) return;
+
+            const a = parseFloat(previous);
+            const b = parseFloat(current);
+            let result;
+
+            switch (operator) {
+                case '+': result = a + b; break;
+                case '-': result = a - b; break;
+                case '*': result = a * b; break;
+                case '/':
+                    result = b === 0 ? 'Error' : a / b;
+                    break;
+            }
+
+            current = String(
+                typeof result === 'number'
+                    ? Number(result.toFixed(8))
+                    : result
+            );
+
+            operator = '';
+            reset = true;
+            update();
+        }
+
+        function clearDisplay() {
+            current = '0';
+            previous = '';
+            operator = '';
+            reset = false;
+            update();
+        }
+    </script>
+
+</body>
+</html>
